@@ -43,7 +43,7 @@ foreach(GLSL_PATH ${SHADERS})
 
     file(GENERATE
       OUTPUT "${OUT_HEADER_FILE}"
-      CONTENT "const char* ${VAR_NAME} = R\"(${SHADER_CONTENTS})\";\n")
+      CONTENT "inline const char* ${VAR_NAME} = R\"(${SHADER_CONTENTS})\";\n")
 
     list(APPEND GENERATED_HEADERS "${OUT_HEADER_FILE}")
     

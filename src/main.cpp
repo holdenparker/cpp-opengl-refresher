@@ -1,74 +1,13 @@
 #include <iostream>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
-#include <iostream>
-#include <fstream>
 #include <sstream>
 #include <string>
-#include "shaders.h"
+#include "program.hpp"
 
 void framebufferSizeCallback(GLFWwindow* window, int width, int height) {
   std::cout << "frameBufferSizeCallback " << width << " " << height << std::endl;
   glViewport(0, 0, width, height);
-}
-
-std::string loadShader(std::string& shaderName) {
-  std::string result;
-  std::ifstream fileStream("shaders/" + shaderName + ".glsl", std::ios::in);
-
-  if (!fileStream.is_open()) {
-    std::cerr << "Could not read shaders/" << shaderName << ".glsl." << std::endl;
-    return "";
-  }
-
-  std::stringstream sstr;
-  sstr << fileStream.rdbuf();
-  result = sstr.str();
-  fileStream.close();
-  return result;
-}
-
-uint createShader(const char** shaderSource, GLenum shaderType) {
-  uint shader = glCreateShader(shaderType);
-  glShaderSource(shader, 1, shaderSource, NULL);
-  glCompileShader(shader);
-  int success;
-  glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
-  if (!success) {
-    char infoLog[512];
-    glGetShaderInfoLog(shader, 512, NULL, infoLog);
-    std::cout << "Error compiling vertex shader: " << std::endl << infoLog << std::endl;
-    return -1;
-  }
-  return shader;
-}
-
-int createProgram() {
-  uint vertexShader = createShader(&VERTEX_SHADER_SRC, GL_VERTEX_SHADER);
-  if (vertexShader == -1) {
-    return -1;
-  }
-  uint fragmentShader = createShader(&FRAGMENT_SHADER_SRC, GL_FRAGMENT_SHADER);
-  if (fragmentShader == -1) {
-    return -1;
-  }
-  uint shaderProgram = glCreateProgram();
-  glAttachShader(shaderProgram, vertexShader);
-  glAttachShader(shaderProgram, fragmentShader);
-  glLinkProgram(shaderProgram);
-  int success;
-  glGetProgramiv(shaderProgram, GL_LINK_STATUS, &success);
-  if (!success) {
-    char infoLog[512];
-    glGetProgramInfoLog(shaderProgram, 512, NULL, infoLog);
-    std::cout << "Error linking shader program: " << infoLog << std::endl;
-    return -1;
-  }
-
-  glUseProgram(shaderProgram);
-  glDeleteShader(vertexShader);
-  glDeleteShader(fragmentShader);
-  return 0;
 }
 
 int initGl(GLFWwindow*& window) {
@@ -156,11 +95,11 @@ int main() {
       std::cout << "initGl result: " << result << std::endl;
       return result;
     }
-    result = createProgram();
-    if (result != 0) {
-      std::cout << "createProgram result: " << result << std::endl;
-      return result;
+    Program program;
+    if (program.failed) {
+      return -1;
     }
+    program.use();
     result = renderLoop(window);
     if (result != 0) {
       return result;
