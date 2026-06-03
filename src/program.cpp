@@ -23,6 +23,9 @@ Program::Program() {
   }
   glLinkProgram(ID);
 
+  nLoc = glGetUniformLocation(ID, "nMat");
+  tLoc = glGetUniformLocation(ID, "tMat");
+
   int success;
   glGetProgramiv(ID, GL_LINK_STATUS, &success);
   if (!success) {
@@ -39,4 +42,12 @@ Program::Program() {
 
 void Program::use() {
   glUseProgram(ID);
+}
+
+void Program::nMat(std::vector<float> nMat) {
+  glUniformMatrix4fv(nLoc, 1, GL_TRUE, nMat.data());
+}
+
+void Program::tMat(std::vector<float> tMat) {
+  glUniformMatrix4fv(tLoc, 1, GL_TRUE, tMat.data());
 }

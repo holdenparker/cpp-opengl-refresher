@@ -4,6 +4,7 @@
 #include <sstream>
 #include <string>
 #include "program.hpp"
+#include "hpgl.hpp"
 
 void framebufferSizeCallback(GLFWwindow* window, int width, int height) {
   std::cout << "frameBufferSizeCallback " << width << " " << height << std::endl;
@@ -45,19 +46,7 @@ void processInput(GLFWwindow *window) {
   }
 }
 
-int renderLoop(GLFWwindow* window) {
-  float rectangle[] = {
-     0.5f,  0.5f, 0.0f,
-     0.5f, -0.5f, 0.0f,
-    -0.5f, -0.5f, 0.0f,
-    -0.5f,  0.5f, 0.0f
-  };
-
-  uint indices[] = {
-    0, 1, 3,
-    1, 2, 3
-  };
-
+int renderLoop(GLFWwindow* window, View& view) {
   uint VBO;
   uint VAO;
   uint EBO;
@@ -66,20 +55,27 @@ int renderLoop(GLFWwindow* window) {
   glGenBuffers(1, &EBO);
   glBindVertexArray(VAO);
   glBindBuffer(GL_ARRAY_BUFFER, VBO);
-  glBufferData(GL_ARRAY_BUFFER, sizeof(rectangle), rectangle, GL_STATIC_DRAW);
+  glBufferData(GL_ARRAY_BUFFER, sizeof(HPGL_CONSTS::COLORED_CUBE_VERTICES), HPGL_CONSTS::COLORED_CUBE_VERTICES, GL_STATIC_DRAW);
   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(HPGL_CONSTS::CUBE_INDICES), HPGL_CONSTS::CUBE_INDICES, GL_STATIC_DRAW);
+  glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, 7 * sizeof(float), (void*)0);
   glEnableVertexAttribArray(0);
+  glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 7 * sizeof(float), (void*)(4 * sizeof(float)));
+  glEnableVertexAttribArray(1);
   
+  glEnable(GL_CULL_FACE);
+
   while (!glfwWindowShouldClose(window)) {
     processInput(window);
 
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
 
+    view.rotateX(0.01f);
+    view.rotateY(0.01f);
+
     glBindVertexArray(VAO);
-    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+    glDrawElements(GL_TRIANGLES, sizeof(HPGL_CONSTS::CUBE_INDICES), GL_UNSIGNED_INT, 0);
 
     glfwSwapBuffers(window);
     glfwPollEvents();
@@ -100,7 +96,8 @@ int main() {
       return -1;
     }
     program.use();
-    result = renderLoop(window);
+    View view(program);
+    result = renderLoop(window, view);
     if (result != 0) {
       return result;
     }

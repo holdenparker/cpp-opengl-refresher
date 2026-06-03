@@ -3,6 +3,7 @@
 #include <GLFW/glfw3.h>
 #include "shader.hpp"
 #include "shaders.h"
+#include <vector>
 
 class Program {
 public:
@@ -12,4 +13,12 @@ public:
   Program();
 
   void use();
+
+  void nMat(std::vector<float> nMat);
+
+  void tMat(std::vector<float> tMat);
+
+private:
+  GLint nLoc;
+  GLint tLoc;
 };
